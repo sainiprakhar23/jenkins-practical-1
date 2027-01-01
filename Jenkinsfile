@@ -64,6 +64,29 @@ pipeline {
             }
         }
 
+        // STAGE 5: Login and push image to Docker Hub
+        stage('Docker Login') {
+
+            steps {
+
+                // Retrieve Docker Hub credentials from Jenkins
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USERNAME',
+                        passwordVariable: 'DOCKER_PASSWORD'
+                    )
+                ]) {
+
+                    bat '''
+                         docker login -u "DOCKER_USERNAME" -p "DOCKER_PASSWORD"
+                        
+                    '''
+                }
+            }
+        }
+
+
 
         // STAGE 3: Build Docker image
         stage('Build Docker Image') {
@@ -94,27 +117,6 @@ pipeline {
         }
 
 
-        // STAGE 5: Login and push image to Docker Hub
-        stage('Docker Login') {
-
-            steps {
-
-                // Retrieve Docker Hub credentials from Jenkins
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'DOCKER_USERNAME',
-                        passwordVariable: 'DOCKER_PASSWORD'
-                    )
-                ]) {
-
-                    bat '''
-                         docker login -u "DOCKER_USERNAME" -p "DOCKER_PASSWORD"
-                        
-                    '''
-                }
-            }
-        }
 
         stage('Docker Push Image') {
             steps {
