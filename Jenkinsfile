@@ -66,48 +66,48 @@ pipeline {
 
         // STAGE 5: Login and push image to Docker Hub
 
-        // stage('Docker Login') {
-
-        //     steps {
-
-        //         withCredentials([
-        //             usernamePassword(
-        //                 credentialsId: 'dockerhub-pat-practical1',
-        //                 usernameVariable: 'DOCKER_USERNAME',
-        //                 passwordVariable: 'DOCKER_PASSWORD'
-        //             )
-        //         ]) {
-
-        //             bat '''
-        //                 @echo off
-
-        //                 REM Pass Jenkins credentials to PowerShell
-        //                 REM Never print the actual token
-
-        //                 powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$u = ($env:DOCKER_USERNAME).Trim(); $p = ($env:DOCKER_PASSWORD).Trim(); Write-Output ('Username injected: ' + $u); Write-Output ('Token length: ' + $p.Length); if ($u -ne 'sainiprakhar23') { throw 'Incorrect Docker username' }; if ([string]::IsNullOrWhiteSpace($p)) { throw 'Docker token is empty' }; $p | docker login --username $u --password-stdin; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
-
-        //                 if errorlevel 1 exit /b 1
-        //             '''
-        //         }
-        //     }
-        // }
-
-        // check with this one also
         stage('Docker Login') {
+
             steps {
+
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'dockerhub-creds',
+                        credentialsId: 'dockerhub-pat-practical1',
                         usernameVariable: 'DOCKER_USERNAME',
                         passwordVariable: 'DOCKER_PASSWORD'
                     )
                 ]) {
+
                     bat '''
-                        docker login -u "%DOCKER_USERNAME%" -p "%DOCKER_PASSWORD%"
+                        @echo off
+
+                        REM Pass Jenkins credentials to PowerShell
+                        REM Never print the actual token
+
+                        powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$u = ($env:DOCKER_USERNAME).Trim(); $p = ($env:DOCKER_PASSWORD).Trim(); Write-Output ('Username injected: ' + $u); Write-Output ('Token length: ' + $p.Length); if ($u -ne 'sainiprakhar23') { throw 'Incorrect Docker username' }; if ([string]::IsNullOrWhiteSpace($p)) { throw 'Docker token is empty' }; $p | docker login --username $u --password-stdin; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+
+                        if errorlevel 1 exit /b 1
                     '''
                 }
             }
         }
+
+        // check with this one also --> this will not work
+        // stage('Docker Login') {
+        //     steps {
+        //         withCredentials([
+        //             usernamePassword(
+        //                 credentialsId: 'dockerhub-creds',
+        //                 usernameVariable: 'DOCKER_USERNAME',
+        //                 passwordVariable: 'DOCKER_PASSWORD'
+        //             )
+        //         ]) {
+        //             bat '''
+        //                 docker login -u "%DOCKER_USERNAME%" -p "%DOCKER_PASSWORD%"
+        //             '''
+        //         }
+        //     }
+        // }
 
 
         // STAGE 3: Build Docker image
