@@ -65,12 +65,11 @@ pipeline {
         }
 
         // STAGE 5: Login and push image to Docker Hub
-       
+
     stage('Docker Login') {
 
         steps {
 
-            // Retrieve Docker Hub credentials from Jenkins
             withCredentials([
                 usernamePassword(
                     credentialsId: 'dockerhub-pat-practical1',
@@ -82,17 +81,17 @@ pipeline {
                 bat '''
                     @echo off
 
-                    REM Login using Jenkins credentials
-                    REM Password is passed through standard input
+                    REM Pass Jenkins credentials to PowerShell
+                    REM Never print the actual token
 
-                    echo %DOCKER_PASSWORD% | docker login -u "%DOCKER_USERNAME%" --password-stdin
+                    powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$u = ($env:DOCKER_USERNAME).Trim(); $p = ($env:DOCKER_PASSWORD).Trim(); Write-Output ('Username injected: ' + $u); Write-Output ('Token length: ' + $p.Length); if ($u -ne 'sainiprakhar23') { throw 'Incorrect Docker username' }; if ([string]::IsNullOrWhiteSpace($p)) { throw 'Docker token is empty' }; $p | docker login --username $u --password-stdin; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
 
-                    REM Stop pipeline if login fails
                     if errorlevel 1 exit /b 1
                 '''
             }
         }
     }
+
 
 
 
