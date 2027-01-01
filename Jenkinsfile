@@ -73,7 +73,7 @@ pipeline {
             // Retrieve Docker Hub credentials from Jenkins
             withCredentials([
                 usernamePassword(
-                    credentialsId: 'dockerhub-creds',
+                    credentialsId: 'dockerhub-pat-practical1',
                     usernameVariable: 'DOCKER_USERNAME',
                     passwordVariable: 'DOCKER_PASSWORD'
                 )
