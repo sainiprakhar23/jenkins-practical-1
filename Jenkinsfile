@@ -65,26 +65,35 @@ pipeline {
         }
 
         // STAGE 5: Login and push image to Docker Hub
-        stage('Docker Login') {
+       
+    stage('Docker Login') {
 
-            steps {
+        steps {
 
-                // Retrieve Docker Hub credentials from Jenkins
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'DOCKER_USERNAME',
-                        passwordVariable: 'DOCKER_PASSWORD'
-                    )
-                ]) {
+            // Retrieve Docker Hub credentials from Jenkins
+            withCredentials([
+                usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USERNAME',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )
+            ]) {
 
-                    bat '''
-                         docker login -u "DOCKER_USERNAME" -p "DOCKER_PASSWORD"
-                        
-                    '''
-                }
+                bat '''
+                    @echo off
+
+                    REM Login using Jenkins credentials
+                    REM Password is passed through standard input
+
+                    echo %DOCKER_PASSWORD% | docker login -u "%DOCKER_USERNAME%" --password-stdin
+
+                    REM Stop pipeline if login fails
+                    if errorlevel 1 exit /b 1
+                '''
             }
         }
+    }
+
 
 
 
